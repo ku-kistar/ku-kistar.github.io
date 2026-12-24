@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>KI-STAR 공유 자료</title>
+<!-- 공유용 짧은 주소 — /go/?코드8자리 로 들어오면 데이터허브 GAS(goLink)에 물어 실제 주소로 이동한다.
+     실제 주소와 코드는 비공개 데이터허브 시트 「단축링크」 탭에만 있다.
+     ★ 이 저장소는 공개 — 실제 주소·코드를 소스·커밋·PR에 적지 말 것 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KI-STAR">
+<meta property="og:title" content="KI-STAR 공유 자료">
+<meta property="og:description" content="고려대학교 차세대AI반도체특성화대학사업단">
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#0b1f3a;color:#fff;font-family:'Noto Sans KR','Malgun Gothic','맑은 고딕',-apple-system,sans-serif;word-break:keep-all;text-align:center}
+h1{font-size:20px;line-height:1.5;margin:0 0 8px}
+p{font-size:15px;line-height:1.7;margin:0;color:#c9d6e8}
+a,button{display:inline-block;margin-top:20px;padding:12px 24px;border:0;border-radius:8px;background:#7dd3fc;color:#0b1f3a;font:700 16px/1.4 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main aria-live="polite">
+<h1 id="t">자료를 여는 중입니다</h1>
+<p id="d">잠시만 기다려 주세요.</p>
+<a id="go" hidden>자료 열기</a>
+<button id="re" type="button" hidden>다시 시도</button>
+</main>
+<noscript><p>자바스크립트를 켜야 자료가 열립니다.</p></noscript>
+<script>
+(function () {
+  var HUB = 'https://script.google.com/macros/s/AKfycbz-RfQ4-4xNSY4TZS1Mx31qEogYpvKTRZ7aqQVV3csrUDCJlC6u05rNaCs7j-mlQPZo/exec';
+  function $(id) { return document.getElementById(id); }
+  function show(t, d, retry) { $('t').textContent = t; $('d').textContent = d; $('re').hidden = !retry; }
+  // 카톡 등이 주소 뒤에 값을 덧붙여도 첫 칸만 코드로 읽는다
+  var code = location.search.slice(1).split('&')[0].replace(/=$/, '').toLowerCase();
+
+  function run() {
+    if (!/^[a-z0-9]{8}$/.test(code)) return show('주소를 다시 확인해 주세요', '주소가 잘렸거나 잘못 입력되었습니다. 받은 링크를 다시 눌러 주세요.');
+    show('자료를 여는 중입니다', '잠시만 기다려 주세요.');
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+    fetch(HUB + '?action=goLink&k=' + code, { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(timer);
+        if (j.result === 'ok' && /^https:\/\//.test(j.url)) {
+          $('go').href = j.url; $('go').hidden = false;
+          show('자료로 이동합니다', '자동으로 열리지 않으면 아래 버튼을 눌러 주세요.');
+          location.replace(j.url);
+        } else if (j.result === 'closed') show('공유가 끝난 자료입니다', '자료가 더 필요하시면 링크를 보낸 담당자에게 문의해 주세요.');
+        else if (j.result === 'notfound') show('주소를 다시 확인해 주세요', '등록되지 않은 주소입니다. 받은 링크를 다시 눌러 주세요.');
+        else throw new Error('result');
+      })
+      .catch(function () { clearTimeout(timer); show('자료를 열지 못했습니다', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.', true); });
+  }
+  $('re').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>
